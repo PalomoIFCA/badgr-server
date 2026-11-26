@@ -3,7 +3,13 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](http://keepachangelog.com/en/1.0.0/)
 and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.html).
+## [3.0.0] - 2026-11-5
 
+ - Restore changelog 
+ - Put all modules in both requirements.txt and pyproject.toml 
+ - Updates in dockerfile
+ - Add scripts bootstrap.py and sqaas-setup.py
+ 
 ## [2.15.3] - 2018-12-11
  - Updates for GDPR compliance: email on first badge award text
  - Improves support for badge expiration, including ability to set default validity period for BadgeClass
