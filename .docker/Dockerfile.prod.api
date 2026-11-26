@@ -82,7 +82,7 @@ RUN npm install -g mjml@${MJML_VERSION}
 # Add timestamp
 RUN date +"%d.%m.%y %T" > timestamp && chown python:python timestamp
 
-USER 999
+
 
 # Create necessary log files as user
 RUN touch /var/log/cron_cleartokens.log && chmod 644 /var/log/cron_cleartokens.log
@@ -90,6 +90,12 @@ RUN touch /var/log/cron_qr_badgerequests.log && chmod 644 /var/log/cron_qr_badge
 RUN touch /var/log/cron_clear_altcha.log && chmod 644 /var/log/cron_clear_altcha.log
 RUN touch /var/log/cron_clear_iframe_urls.log && chmod 644 /var/log/cron_clear_iframe_urls.log
 RUN touch /var/log/cron_clean_aiskill_requests.log && chmod 644 /var/log/cron_clean_aiskill_requests.log
+
+COPY --chown=python:python crontab /etc/cron.d/crontab
+COPY --chown=python:python scripts ./scripts
+COPY --chown=python:python sqaas/images ./sqaas/images
+
+USER 999
 
 ENV PATH="/badgr_server/venv/bin:$PATH"
 ENTRYPOINT ["./entrypoint.sh"]
