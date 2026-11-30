@@ -84,12 +84,12 @@ RUN date +"%d.%m.%y %T" > timestamp && chown python:python timestamp
 
 
 
-# Create necessary log files as user
-RUN touch /var/log/cron_cleartokens.log && chmod 644 /var/log/cron_cleartokens.log
-RUN touch /var/log/cron_qr_badgerequests.log && chmod 644 /var/log/cron_qr_badgerequests.log
-RUN touch /var/log/cron_clear_altcha.log && chmod 644 /var/log/cron_clear_altcha.log
-RUN touch /var/log/cron_clear_iframe_urls.log && chmod 644 /var/log/cron_clear_iframe_urls.log
-RUN touch /var/log/cron_clean_aiskill_requests.log && chmod 644 /var/log/cron_clean_aiskill_requests.log
+# Create necessary cron log files as root and hand them to the user
+RUN for f in cron_cleartokens cron_qr_badgerequests cron_clear_altcha cron_clear_iframe_urls cron_clean_aiskill_requests; do \
+      touch /var/log/$f.log && chown python:python /var/log/$f.log && chmod 644 /var/log/$f.log; \
+    done
+
+
 
 COPY --chown=python:python crontab /etc/cron.d/crontab
 COPY --chown=python:python scripts ./scripts
