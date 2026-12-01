@@ -43,3 +43,8 @@ django.log
 venv/
 venv
 badgr_server_mediafiles*
+
+#Credentials downloaded by sqaaas/award medal.py
+credential_*.json
+
+

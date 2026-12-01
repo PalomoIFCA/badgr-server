@@ -1,0 +1,26 @@
+# Version control and editor files
+.git
+.github
+.vscode
+.idea
+
+# Secrets and local data: never part of an image
+.env
+.env.*
+credential_*.json
+backups/
+badgr_server_mediafiles*
+mediafiles*
+staticfiles*
+logs/
+*.sqlite*
+
+# Local settings of the non-Docker setup (the image uses .docker/etc/settings_local.py)
+apps/mainsite/settings_local*.py
+
+# Python and node leftovers
+**/__pycache__
+**/*.pyc
+venv
+.venv
+node_modules
