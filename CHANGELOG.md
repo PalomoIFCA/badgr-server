@@ -8,7 +8,35 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
  - Restore changelog 
  - Put all modules in both requirements.txt and pyproject.toml 
  - Updates in dockerfile
- - Add scripts bootstrap.py and sqaas-setup.py
+ - Add scripts bootstrap.py and sqaas-setup.py### Added
+- `scripts/bootstrap.py`: idempotent initial setup of an empty database
+  (administrator with verified email, terms version, default BadgrApp and the
+  public OAuth application).
+- `scripts/sqaas_setup.py`: idempotent creation of the SQAaaS issuer and its
+  bronze, silver and gold badge classes through the Django ORM.
+- `sqaas/images/`: artwork for the three SQAaaS badge classes.
+- `sqaas/award_medal.py`: client script that requests a token, awards a badge
+  and downloads the signed Open Badges 3.0 credential.
+- `docker-compose.sqaas.yml`: production stack with a MySQL healthcheck,
+  automatic restarts and a one-shot `init` service that runs the setup scripts
+  after the migrations.
+- `.env.example`: variables read by the compose file (administrator login).
+
+### Changed
+- `pyproject.toml`: add `django-encrypted-model-fields`, `pyotp` and
+  `python3-openid`, which were only listed in `requirements.txt`. Version bumped
+  to 3.0.0.
+- `.docker/Dockerfile.prod.api`: copy `crontab`, `scripts/` and `sqaas/images/`
+  into the image.
+- `.gitignore`: ignore `.env`.
+
+### Fixed
+- Cron jobs never ran in the production image: the log files under `/var/log`
+  were created by root with mode 644, and every crontab line starts by
+  appending to its log as an unprivileged user, so the whole command failed.
+  The files are now created and chowned to the application user.
+- The production `api` container exited on first start when MySQL was not yet
+  accepting connections; it now waits for the database healthcheck.
  
 ## [2.15.3] - 2018-12-11
  - Updates for GDPR compliance: email on first badge award text
