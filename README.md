@@ -116,7 +116,20 @@ Set or adjust these values in your `settings_local.dev.py` and/or `settings_loca
     -   Set these values for captcha protection during the registration and issuer creation process. They can be obtained at [altcha.org](https://altcha.org/).
 -   `WEBCOMPONENTS_ASSETS_PATH`:
     -   `badgr-ui` builds generate a range of web components that are used for our LTI integration. Set this to the URL of the folder that serves these webcomponents e.g. `https://mydomain.tld/webcomponents`
+### SQAaaS production stack
 
+1. Create the settings file baked into the image (it is git-ignored):
+   `cp .docker/etc/settings_local.prod.py.example .docker/etc/settings_local.py`
+   and edit its values (secret keys, database password, `HTTP_ORIGIN`).
+2. Create the environment file: `cp .env.example .env` and set the
+   administrator email and password.
+3. Start everything: `docker compose up -d --build`. The `init` service creates
+   the administrator, the OAuth application, the SQAaaS issuer and its badges.
+4. Award a medal and download its signed credential with
+   `scripts/award_medal.py` (see the usage in its header).
+   
+   
+   
 ### Running the Django Server in Development
 
 For development, it is usually best to run the project with the builtin django development server. The

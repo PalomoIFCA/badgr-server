@@ -5,10 +5,9 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/en/1.0.0/)
 and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.html).
 ## [3.0.0] - 2026-11-5
 
- - Restore changelog 
- - Put all modules in both requirements.txt and pyproject.toml 
- - Updates in dockerfile
- - Add scripts bootstrap.py and sqaas-setup.py### Added
+### Added
+ 
+
 - `scripts/bootstrap.py`: idempotent initial setup of an empty database
   (administrator with verified email, terms version, default BadgrApp and the
   public OAuth application).
@@ -29,6 +28,9 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 - `.docker/Dockerfile.prod.api`: copy `crontab`, `scripts/` and `sqaas/images/`
   into the image.
 - `.gitignore`: ignore `.env`.
+- `requirements.txt` and `pyproject.toml`: Sincronize used modules between both files 
+- `CHANGELOG.md` : restarted changelog documentation
+
 
 ### Fixed
 - Cron jobs never ran in the production image: the log files under `/var/log`
