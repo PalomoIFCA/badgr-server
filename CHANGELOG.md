@@ -30,7 +30,7 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 - `.gitignore`: ignore `.env`.
 - `requirements.txt` and `pyproject.toml`: Sincronize used modules between both files 
 - `CHANGELOG.md` : restarted changelog documentation
-
+- `settings_local.prod.py.example` : Added Fernet keys that are necesary
 
 ### Fixed
 - Cron jobs never ran in the production image: the log files under `/var/log`

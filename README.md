@@ -118,9 +118,25 @@ Set or adjust these values in your `settings_local.dev.py` and/or `settings_loca
     -   `badgr-ui` builds generate a range of web components that are used for our LTI integration. Set this to the URL of the folder that serves these webcomponents e.g. `https://mydomain.tld/webcomponents`
 ### SQAaaS production stack
 
-1. Create the settings file baked into the image (it is git-ignored):
+## SQAaaS production stack
+
+1. Create the settings file that is baked into the image (it is git-ignored):
    `cp .docker/etc/settings_local.prod.py.example .docker/etc/settings_local.py`
-   and edit its values (secret keys, database password, `HTTP_ORIGIN`).
+   and set these values in it:
+   - `DEFAULT_FROM_EMAIL`, `LOGIN_BASE_URL` and `HTTP_ORIGIN`.
+   - `SECRET_KEY` and `UNSUBSCRIBE_KEY`, each a different random string of 40
+     characters. Replace the `random.choice(...)` expression of the example with
+     a fixed value, generated with:
+     `python3 -c "import base64,os; print(base64.b64encode(os.urandom(30)).decode())"`
+   - `AUTHCODE_SECRET_KEY` and `FIELD_ENCRYPTION_KEY` (not in the example, add
+     them): two different Fernet keys, i.e. 44 url-safe base64 characters,
+     generated with:
+     `python3 -c "import base64,os; print(base64.urlsafe_b64encode(os.urandom(32)).decode())"`
+
+   Keep all four values stable. `SECRET_KEY` and the Fernet keys protect data
+   stored in the database (issuer signing keys, 2FA secrets); changing them
+   afterwards makes that data unreadable. 
+
 2. Create the environment file: `cp .env.example .env` and set the
    administrator email and password.
 3. Start everything: `docker compose up -d --build`. The `init` service creates

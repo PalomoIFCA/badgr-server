@@ -95,6 +95,8 @@ SECRET_KEY = ''.join(random.choice(string.ascii_uppercase + string.digits) for _
 UNSUBSCRIBE_KEY = ''.join(random.choice(string.ascii_uppercase + string.digits) for _ in range(40))
 UNSUBSCRIBE_SECRET_KEY = str(SECRET_KEY)
 
+AUTHCODE_SECRET_KEY = 
+FIELD_ENCRYPTION_KEY =
 
 ###
 #
