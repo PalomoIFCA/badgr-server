@@ -3,7 +3,7 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](http://keepachangelog.com/en/1.0.0/)
 and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.html).
-## [3.0.0] - 2026-11-5
+## [3.0.0] - 2026-11-05
 
 ### Added
  
@@ -14,12 +14,13 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 - `scripts/sqaas_setup.py`: idempotent creation of the SQAaaS issuer and its
   bronze, silver and gold badge classes through the Django ORM.
 - `sqaas/images/`: artwork for the three SQAaaS badge classes.
-- `sqaas/award_medal.py`: client script that requests a token, awards a badge
+- `scripts/award_medal.py`: client script that requests a token, awards a badge
   and downloads the signed Open Badges 3.0 credential.
 - `docker-compose.sqaas.yml`: production stack with a MySQL healthcheck,
   automatic restarts and a one-shot `init` service that runs the setup scripts
   after the migrations.
 - `.env.example`: variables read by the compose file (administrator login).
+- `dockerignore` : added for safety 
 
 ### Changed
 - `pyproject.toml`: add `django-encrypted-model-fields`, `pyotp` and
@@ -27,10 +28,11 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
   to 3.0.0.
 - `.docker/Dockerfile.prod.api`: copy `crontab`, `scripts/` and `sqaas/images/`
   into the image.
-- `.gitignore`: ignore `.env`.
-- `requirements.txt` and `pyproject.toml`: Sincronize used modules between both files 
+- `.gitignore`: ignore `.env`. and `credential_*.json`
+- `pyproject.toml`: Synchronized with  `requirements.txt` to make sure the used modules are the same between both files 
 - `CHANGELOG.md` : restarted changelog documentation
 - `settings_local.prod.py.example` : Added Fernet keys that are necesary
+
 
 ### Fixed
 - Cron jobs never ran in the production image: the log files under `/var/log`

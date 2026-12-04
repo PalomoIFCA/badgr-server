@@ -116,9 +116,9 @@ Set or adjust these values in your `settings_local.dev.py` and/or `settings_loca
     -   Set these values for captcha protection during the registration and issuer creation process. They can be obtained at [altcha.org](https://altcha.org/).
 -   `WEBCOMPONENTS_ASSETS_PATH`:
     -   `badgr-ui` builds generate a range of web components that are used for our LTI integration. Set this to the URL of the folder that serves these webcomponents e.g. `https://mydomain.tld/webcomponents`
+    
+    
 ### SQAaaS production stack
-
-## SQAaaS production stack
 
 1. Create the settings file that is baked into the image (it is git-ignored):
    `cp .docker/etc/settings_local.prod.py.example .docker/etc/settings_local.py`
