@@ -1,5 +1,33 @@
 # SQAaaS production stack. Based on docker-compose.prod.yml; changes are marked
 # with "SQAAS:". Run it with: docker compose -f docker-compose.sqaas.yml up -d
+#
+# Secrets and deployment values are read from the git-ignored ".env" file
+# (create it with: python3 scripts/make_env.py --admin-email you@example.org).
+
+# SQAAS: how the application image is built. The settings file used here has no
+# secrets: it reads them from the environment variables below.
+x-badgr-build: &badgr-build
+  context: .
+  dockerfile: .docker/Dockerfile.prod.api
+  args:
+    SETTINGS_FILE: .docker/etc/settings_local.sqaas.py
+
+# SQAAS: environment shared by every container that runs the Django code
+# (api, celery_worker and init). A missing secret stops docker compose early.
+x-badgr-env: &badgr-env
+  CELERY_BROKER_URL: redis://redis:6379/0
+  CELERY_RESULT_BACKEND: redis://redis:6379/0
+  TZ: Europe/Berlin
+  BADGR_DB_PASSWORD: ${BADGR_DB_PASSWORD:?set BADGR_DB_PASSWORD in .env}
+  BADGR_SECRET_KEY: ${BADGR_SECRET_KEY:?set BADGR_SECRET_KEY in .env}
+  BADGR_UNSUBSCRIBE_KEY: ${BADGR_UNSUBSCRIBE_KEY:?set BADGR_UNSUBSCRIBE_KEY in .env}
+  BADGR_AUTHCODE_SECRET_KEY: ${BADGR_AUTHCODE_SECRET_KEY:?set BADGR_AUTHCODE_SECRET_KEY in .env}
+  BADGR_FIELD_ENCRYPTION_KEY: ${BADGR_FIELD_ENCRYPTION_KEY:?set BADGR_FIELD_ENCRYPTION_KEY in .env}
+  BADGR_HTTP_ORIGIN: ${BADGR_HTTP_ORIGIN:-http://localhost:8080}
+  BADGR_ALLOWED_HOSTS: ${BADGR_ALLOWED_HOSTS:-}
+  BADGR_DEFAULT_FROM_EMAIL: ${BADGR_DEFAULT_FROM_EMAIL:-noreply@localhost}
+  BADGR_LOGIN_BASE_URL: ${BADGR_LOGIN_BASE_URL:-http://localhost:4200/auth/login}
+
 services:
   change-ownership:
     image: alpine
@@ -15,9 +43,7 @@ services:
 
   # this container copies in the project code and runs the app with uwsgi
   api:
-    build:
-      context: .
-      dockerfile: .docker/Dockerfile.prod.api
+    build: *badgr-build
     depends_on:
       db:
         condition: service_healthy  # SQAAS: wait until MySQL really answers
@@ -35,10 +61,7 @@ services:
     networks:
       - badgr
     restart: unless-stopped  # SQAAS
-    environment:
-      - CELERY_BROKER_URL=redis://redis:6379/0
-      - CELERY_RESULT_BACKEND=redis://redis:6379/0
-      - TZ=Europe/Berlin
+    environment: *badgr-env
 
   # this container runs memcached
   memcached:
@@ -61,10 +84,13 @@ services:
       - ./my.cnf:/etc/mysql/conf.d/mysql.cnf
 
     environment:
-      - "MYSQL_PASSWORD=password"
-      - "MYSQL_HOST=db"
-      - "MYSQL_ROOT_PASSWORD=password"
-      - TZ=Europe/Berlin
+      # SQAAS: no more root/password. The "badgr" user only has rights on the
+      # "badgr" database. It is created on the first start (empty volume).
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?set MYSQL_ROOT_PASSWORD in .env}
+      MYSQL_DATABASE: badgr
+      MYSQL_USER: badgr
+      MYSQL_PASSWORD: ${BADGR_DB_PASSWORD:?set BADGR_DB_PASSWORD in .env}
+      TZ: Europe/Berlin
     ulimits:
       # Needs to be set e.g. on Fedora, Arch, etc.
       # https://github.com/docker-library/mysql/issues/873#issuecomment-1909948195
@@ -109,9 +135,7 @@ services:
       - TZ=Europe/Berlin
 
   celery_worker:
-    build:
-      context: .
-      dockerfile: .docker/Dockerfile.prod.api
+    build: *badgr-build
     entrypoint: [] # Override the entrypoint from Dockerfile
     user: "999:999"
     command: >
@@ -119,13 +143,7 @@ services:
     volumes:
       - badgr_server_mediafiles:/badgr_server/mediafiles
       - badgr_server_locales:/badgr_server/locales
-    environment:
-      - CELERY_BROKER_URL=redis://redis:6379/0
-      - CELERY_RESULT_BACKEND=redis://redis:6379/0
-      - "MYSQL_PASSWORD=password"
-      - "MYSQL_HOST=db"
-      - "MYSQL_ROOT_PASSWORD=password"
-      - TZ=Europe/Berlin
+    environment: *badgr-env
     networks:
       - badgr
     restart: unless-stopped
@@ -135,9 +153,7 @@ services:
   # SQAAS: one-shot job. Waits for the migrations done by the api container, then
   # creates the admin, OAuth application, issuer and badges (all idempotent).
   init:
-    build:
-      context: .
-      dockerfile: .docker/Dockerfile.prod.api
+    build: *badgr-build
     entrypoint: []  # skip the api entrypoint (no migrate / uwsgi here)
     user: "999:999"
     command:
@@ -159,12 +175,10 @@ services:
     volumes:
       - badgr_server_mediafiles:/badgr_server/mediafiles
     environment:
-      - CELERY_BROKER_URL=redis://redis:6379/0
-      - CELERY_RESULT_BACKEND=redis://redis:6379/0
-      - BOOTSTRAP_ADMIN_EMAIL=${BOOTSTRAP_ADMIN_EMAIL}
-      - BOOTSTRAP_ADMIN_PASSWORD=${BOOTSTRAP_ADMIN_PASSWORD}
-      - BOOTSTRAP_UI_ORIGIN=${BOOTSTRAP_UI_ORIGIN:-http://localhost:4200}
-      - TZ=Europe/Berlin
+      <<: *badgr-env
+      BOOTSTRAP_ADMIN_EMAIL: ${BOOTSTRAP_ADMIN_EMAIL:?set BOOTSTRAP_ADMIN_EMAIL in .env}
+      BOOTSTRAP_ADMIN_PASSWORD: ${BOOTSTRAP_ADMIN_PASSWORD:?set BOOTSTRAP_ADMIN_PASSWORD in .env}
+      BOOTSTRAP_UI_ORIGIN: ${BOOTSTRAP_UI_ORIGIN:-http://localhost:4200}
     networks:
       - badgr
     restart: "no"

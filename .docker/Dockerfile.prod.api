@@ -53,7 +53,8 @@ COPY --chown=python:python  apps                               ./apps
 COPY --chown=python:python  locales                            ./locales
 COPY --chown=python:python  openbadges                         ./openbadges
 COPY --chown=python:python  openbadges_bakery                  ./openbadges_bakery
-COPY --chown=python:python  .docker/etc/settings_local.py      ./apps/mainsite/
+ARG SETTINGS_FILE=.docker/etc/settings_local.py
+COPY --chown=python:python  ${SETTINGS_FILE}                  ./apps/mainsite/settings_local.py
 COPY --chown=python:python  entrypoint.sh                      .
 
 RUN chmod +x entrypoint.sh
