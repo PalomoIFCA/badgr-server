@@ -20,7 +20,7 @@ logs/*
 node_modules/*
 bower_components/*
 npm-debug.log
-.env
+
 .ropeproject
 .idea/*
 *.iml
@@ -43,8 +43,3 @@ django.log
 venv/
 venv
 badgr_server_mediafiles*
-
-#Credentials downloaded by sqaaas/award medal.py
-credential_*.json
-
-
